@@ -10,7 +10,7 @@ $pagesize= 25;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tankprotokoll Einträge</title>
+    <title><?php echo APP_NAME; ?> Einträge</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -195,7 +195,8 @@ $pagesize= 25;
                                    class="form-control"
                                    id="search"
                                    name="search"
-                                   placeholder="Tankstelle oder Ort suchen">
+                                   placeholder="Suchen"
+                            list="search_list">
                         </div>
 
                         <div class="col-md-6">
@@ -228,51 +229,6 @@ $pagesize= 25;
 </div>
 <div class="container-fluid">
 
-
-    <?php
-
-    $pdo_con = connect_pdo();
-
-
-    $sql = "SELECT SUM(LITER) FROM " . TB_TANK ;
-    $stmt = $pdo_con->prepare($sql);
-    $stmt->execute();
-
-    $totalLiter = $stmt->fetchColumn();
-
-
-    $sql = "SELECT SUM(PREIS) FROM " . TB_TANK ;
-    $stmt = $pdo_con->prepare($sql);
-    $stmt->execute();
-
-    $totalPrice = $stmt->fetchColumn();
-
-    $sql = "SELECT COUNT(ID) FROM " . TB_TANK ;
-    $stmt = $pdo_con->prepare($sql);
-    $stmt->execute();
-    $entryCount = $stmt->fetchColumn();
-
-    $sql = "SELECT MAX(KM_STAND) FROM " . TB_TANK ;
-    $stmt = $pdo_con->prepare($sql);
-    $stmt->execute();
-    $maxKm = $stmt->fetchColumn();
-
-
-    $sql = "SELECT MIN(KM_STAND) FROM " . TB_TANK ;
-    $stmt = $pdo_con->prepare($sql);
-    $stmt->execute();
-    $minKm = $stmt->fetchColumn();
-
-
-
-    $pdo_con = null;
-
-    $averagePricePerLiter = $totalLiter > 0 ? $totalPrice / $totalLiter : 0;
-    $drivenKm = ($minKm !== null && $maxKm !== null) ? $maxKm - $minKm : 0;
-    $averageLiterPerKm = $drivenKm > 0 ? $totalLiter / $drivenKm : 0;
-    ?>
-
-
     <div class="row" >
 
         <div class="col-md-9 ">
@@ -292,10 +248,8 @@ $pagesize= 25;
                     <th data-sort="id">ID</th>
                     <th data-sort="date">Datum</th>
                     <th data-sort="time">Zeit</th>
-                    <th data-sort="ort">Ort</th>
-                    <th data-sort="menge">Menge (Liter)</th>
-                    <th data-sort="preis">Preis (CHF)</th>
-                    <th data-sort="km-stand">km-Stand</th>
+                    <th data-sort="ort">Eintrag</th>
+                    <th data-sort="menge">Notiz</th>
                     <th></th>
                     <th </th>
                     <th </th>
@@ -319,7 +273,7 @@ $pagesize= 25;
 
             if(isset($_GET['search']) AND $_GET['search']!="")
             {
-                $search .= "WHERE ORT LIKE '%".$_GET['search']."%'";
+                $search .= "WHERE NOTE LIKE '%".$_GET['search']."%'";
             }
 
             if((isset($_GET['date_from']) AND $_GET['date_from'] != "") AND (isset($_GET['date_to']) AND $_GET['date_to'] != "")) {
@@ -331,7 +285,7 @@ $pagesize= 25;
             }
 
             $offset = ($page-1)*$pagesize;
-            $sql = "SELECT * FROM ". TB_TANK." $search LIMIT $limit OFFSET $offset";
+            $sql = "SELECT * FROM ". TB_DATA." $search LIMIT $limit OFFSET $offset";
 
             $stmt = $pdo_con->prepare($sql);
             $stmt->execute();
@@ -340,17 +294,15 @@ $pagesize= 25;
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 $id = $line;
 
-                $date = explode("-", $row['DATUM']); // 2026-05-03 Format
+                $date = explode("-", $row['DATE']); // 2026-05-03 Format
                 $date_conterted = $date[2] . "." . $date[1] . "." . $date[0];
 
                 echo "<tr>";
                 echo "<td id='ID_" . $id . "'>" . $row['ID'] . " </td>";
-                echo "<td id='DATE_" . $id . "'>" . $date_conterted . "</td>";
-                echo "<td id='TIME_" . $id . "'>" . $row['ZEIT'] . "</td>";
-                echo "<td id='ORT_" . $id . "'>" . $row['ORT'] . "</td>";
-                echo "<td id='MENGE_" . $id . "'>" . $row['LITER'] . "</td>";
-                echo "<td id='PREIS_" . $id . "'>" . $row['PREIS'] . "</td>";
-                echo "<td id='KM_STAND_" . $id . "'>" . $row['KM_STAND'] . "</td>";
+                echo "<td id='DATE_" . $id . "'>" . $date_conterted. "</td>";
+                echo "<td id='TIME_" . $id . "'>" . $row['TIME'] . "</td>";
+                echo "<td id='NOTIZ_" . $id . "'>" . $row['NOTE'] . "</td>";
+                echo "<td id='EXT_NOTE_" . $id . "'>" . $row['EXT_NOTE'] . "</td>";
 
                 echo "<td><button type='button' class='btn btn-danger' onclick='deleteEntry(" . $id . ")' id='delete_button_" . $id . "'>";
                 echo "<i class='fas fa-trash'></i></button></td>";
@@ -404,7 +356,26 @@ $pagesize= 25;
             </div>
         </div>
     </div>
+<datalist id="search_list">
+    <?php
+    $pdo = connect_pdo();
 
+    $sql = "SELECT DISTINCT NOTE FROM ".TB_DATA;
+
+    $stmt = $pdo->query($sql);
+
+    if($stmt->rowCount() >0)
+    {
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            echo '<option value="' . htmlspecialchars($row['NOTE']) . '">';
+        }
+    }
+    else
+    {
+        echo '<option value ="">';
+    }
+    ?>
+</datalist>
 
 
 

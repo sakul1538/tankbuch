@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'error_debug.php';
+require_once 'app_defines.php';
 require_once 'sql_conn.php';
 require_once 'log.php';
 
@@ -54,7 +55,7 @@ header('Location: main.php');
    }
    else
    {
-       write_log("User login failed", "ERROR");
+       write_log("User login failed => ".$username."  & " .$password, "ERROR/WARNING");
        header('Location: login.php');
    }
     }
@@ -188,8 +189,8 @@ header('Location: main.php');
 </head>
 <body>
     <main class="login-card">
-        <h1>Anmelden Tankbuch</h1>
-        <p class="subtitle">Bitte melde dich an, um das Tankprotokoll zu öffnen.</p>
+        <h1>Anmelden <?php echo APP_NAME; ?></h1>
+        <p class="subtitle">Bitte melde dich an, um das Einträge zu erstellen/verwalten.</p>
 
         <form action="login.php" method="POST">
             <div class="field">

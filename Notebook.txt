@@ -1,6 +1,5 @@
 Folgende Funktionen sind zu implementieren:
 [x] Git
-
 [] User Authentifizierung
 [x] Tankstellen Autovervollstädigung gem. Liste
 [x] KM Stand min Wert ermitteln (Kilometerstand)

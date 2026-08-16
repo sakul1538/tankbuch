@@ -1,12 +1,15 @@
 <?php
+require_once 'app_defines.php';
 define('DB_SERVER', 'localhost');
-define('DB_USERNAME', 'admin');
+define('DB_USERNAME', 'lukas');
 define('DB_PASSWORD', 'passwort');
-define('DB_DATABASE', 'tankprotokoll_db');
+define('DB_DATABASE', 'haushalt_db');
 define("AUTOLOGOUT_TIME",900); // 15min
 
 define('TB_USER', 'user');
-define('TB_TANK', 'tankprotokoll_einträge');
+define('TB_DATA', 'data');
+define('TB_LOG', 'log');
+
 
 
 function connect_db()

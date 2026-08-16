@@ -9,6 +9,7 @@
         require_once 'auth_control.php';
         require_once 'sql_conn.php';
         require_once 'error_debug.php';
+        require_once 'app_defines.php';
     }
     else
     {
@@ -24,7 +25,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tankprotokoll</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <title><?php echo APP_NAME; ?></title>
     <style>
         :root {
             --bg: #f4f7fb;
@@ -188,18 +191,18 @@
         function saveEntry()
         {
             //Collect data from the form
-            const tankstelle = document.getElementById('tankstelle').value;
             const datum = document.getElementById('datum').value;
             const zeit = document.getElementById('zeit').value;
-            const km_stand = document.getElementById('km_stand').value;
-            const Liter = document.getElementById('Liter').value;
-            const Preis = document.getElementById('Preis').value;
+            const note_text = document.getElementById('note').value;
+
+            const ext_note = document.getElementById('ext_notes').value; //extended Notes for the entry
             const route = 'new_entry';
             const user_id = <?php echo $_SESSION['user_id']; ?>;
 
 
             //Validate input
-            if (!tankstelle || !datum || !zeit || !km_stand || !Liter || !Preis) {
+            if (!note_text || !datum || !zeit )
+            {
                 alert('Bitte füllen Sie alle Felder aus.');
                 return;
             }
@@ -211,7 +214,7 @@
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 },
-                body: `route=${route}&user_id=${user_id}&tankstelle=${tankstelle}&datum=${datum}&zeit=${zeit}&kmStand=${km_stand}&Liter=${Liter}&preis=${Preis}`
+                body: `route=${route}&user_id=${user_id}&note_text=${note_text}&datum=${datum}&zeit=${zeit}&ext_note=${ext_note}`
             })
 
             .then(response => response.json())
@@ -232,23 +235,26 @@
             )
                 .catch(error => console.error('Fehler beim Senden der Daten:', error));
         }
+        function updateLocatorLabel() {
+            const locatorSelect = document.getElementById("locator");
+            document.getElementById("note").value = locatorSelect.value+": ";
+
+        }
 
 
     </script>
 </head>
 <body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+        crossorigin="anonymous"></script>
 </body>
 <main class="app">
     <section class="card">
-        <h1>Tankprotokoll</h1>
-        <p class="subtitle">Erfasse hier deine Tankdaten übersichtlich und schnell.</p>
+        <h1><?php echo APP_NAME; ?></h1>
+        <p class="subtitle">Erfasse hier deine Daten übersichtlich und schnell.</p>
 
         <div class="grid">
-            <div class="field full">
-                <label for="tankstelle">Tankstelle</label>
-                <input type="text" id="tankstelle" placeholder="" list="tankstellen_liste">
-            </div>
-
             <div class="field">
                 <label for="datum">Datum</label>
                 <input type="date" id="datum" value="<?php echo date('Y-m-d'); ?>">
@@ -258,39 +264,49 @@
                 <label for="zeit">Zeit</label>
                 <input type="time" id="zeit" value="<?php echo date('H:i'); ?>">
             </div>
-
             <div class="field">
-                <label for="Liter">Liter</label>
-                <input type="number" id="Liter" min="0" step="0.01" placeholder="0,00">
-            </div>
+                <label for="locator">Label</label>
+                <select class="form-select" id="locator" onchange="updateLocatorLabel()">
+                    <option value="NONE">Allgemein</option>
+                    <option value="BAD">Bad</option>
+                    <option value="KUECHE">Küche</option>
+                    <option value="WASCHMASCHINE">Wäsche</option>
+                    <option value="WOHNZIMMER">Wohnzimmer</option>
+                    <option value="SCHREIBTISCH">Schreibtisch</option>
+                    <option value="SCHLAFZIMMER">Schlafzimmer</option>
+                    <option value="PFLANZEN">Pflanzen</option>
+                </select>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const params = new URLSearchParams(window.location.search);
+                        const selectedValue = params.get('selectet');
+                        const preset_note = params.get('preset_note');
 
-            <div class="field">
-                <label for="Preis">Preis</label>
-                <input type="number" id="Preis" min="0" step="0.01" placeholder="0,00 CHF">
-            </div>
+                        if (selectedValue !== null) {
+                            const locator = document.getElementById('locator');
 
+                            locator.value = selectedValue;
+
+                        }
+                        if (preset_note !== null) {
+                            const note = document.getElementById('note');
+
+                            note.value =selectedValue+":"+ preset_note;
+
+                        }
+                    });
+                </script>
+
+            </div>
             <div class="field full">
-                <label for="km_stand">Kilomenterstand (
-                <?php
-
-                $pdo_con = connect_pdo();
-                $stmt = $pdo_con->prepare("SELECT MAX(KM_STAND) FROM ".TB_TANK);
-                $stmt->execute();
-                $kmstand= $stmt->fetchColumn();
-                if($kmstand != null)
-                {
-                    echo $kmstand. " km  ";
-
-                }
-                else
-                {
-                    echo "0 km";
-                }
-
-                ?>
-                )
-                </label>
-                <input type="number" id="km_stand" min="0" step="1" placeholder="z. B. 125000">
+                <label for="note">Eintrag</label>
+                <input type="text" id="note" value="NONE:" list="haushalt_autofill">
+            </div>
+            <div class="field full">
+                <label for="ext_notes">Notizen</label>
+            </div>
+            <div class="field full">
+                <textarea id="ext_notes" name="text"></textarea>
             </div>
         </div>
 
@@ -306,20 +322,19 @@
     </section>
 </main>
 
-<datalist id="tankstellen_liste">
+<datalist id="haushalt_autofill">
 
     <?php
-
     $pdo = connect_pdo();
 
-    $sql = "SELECT DISTINCT ort FROM ".TB_TANK;
+    $sql = "SELECT DISTINCT NOTE FROM ".TB_DATA;
 
     $stmt = $pdo->query($sql);
 
     if($stmt->rowCount() >0)
     {
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            echo '<option value="' . htmlspecialchars($row['ort']) . '">';
+            echo '<option value="' . htmlspecialchars($row['NOTE']) . '">';
         }
     }
     else

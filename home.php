@@ -56,7 +56,8 @@ require_once 'error_debug.php';
         <div class="col-lg-10 col-xl-9">
 
             <div class="app-header">
-                <h1 class="mb-1">Tankprotokoll <?php echo $_SESSION['username']; ?></h1>
+                <h1 class="mb-1"> <?php echo APP_NAME;?></h1>
+                <p class="subtitle"> Angemeldet als: <?php echo $_SESSION['username']; ?> </p>
             </div>
 
             <ul class="nav nav-tabs mb-3" id="appTabs" role="tablist">
@@ -100,7 +101,7 @@ require_once 'error_debug.php';
                     <div class="card">
                         <div class="card-body">
                             <h5 class="card-title">Einträge anzeigen</h5>
-                            <p class="card-text">Hier kannst du deine vorhandenen Tankeinträge öffnen.</p>
+                            <p class="card-text">Hier kannst du deine vorhandenen einträge öffnen/bearbeiten.</p>
                             <a href="dataset.php?action=show_entries&page=1" class="btn btn-primary">
                                 Zu den Einträgen
                             </a>
@@ -113,7 +114,7 @@ require_once 'error_debug.php';
                         <div class="card-body">
 
                             <h5 class="card-title">Neuer Eintrag</h5>
-                            <p class="card-text">Erfasse hier eine neue Tankung.</p>
+                            <p class="card-text">Erfasse hier neue Ereignisse.</p>
                             <a href="new_entry_dialog.php" class="btn btn-success">
                                 Neuen Eintrag öffnen
                             </a>
@@ -156,8 +157,6 @@ require_once 'error_debug.php';
                                 Logout
                             </a>
                         </div>
-
-
             </div>
         </div>
     </div>

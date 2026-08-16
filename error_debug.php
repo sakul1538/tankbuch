@@ -1,5 +1,4 @@
 <?php
-
 define("DEBUG_MODE", true);
 
 if(DEBUG_MODE)

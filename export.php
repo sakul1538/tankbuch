@@ -6,7 +6,7 @@ require_once 'log.php';
 
 $pdo_con = connect_pdo();
 
-$sql = "SELECT * FROM `" . TB_TANK . "`";
+$sql = "SELECT * FROM `" . TB_DATA . "`";
 $stmt = $pdo_con->prepare($sql);
 $stmt->execute();
 $datestamp= date("Ymd");

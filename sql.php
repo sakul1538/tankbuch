@@ -14,39 +14,27 @@ if(isset($_POST['route']))
             //todo check if user is logged in
 
             $id = uniqid();
-            $ort = $_POST['tankstelle'];
+            $note = $_POST['note_text'];
             $datum = $_POST['datum'];
             $zeit = $_POST['zeit'];
-            $km_stand = $_POST['kmStand'];
-            $liter = $_POST['Liter'];
-            $preis = $_POST['preis'];
+            $ext_note = $_POST['ext_note'];
             $user_id = $_POST['user_id'];
-
-
 
             try {
                     $pdo = connect_pdo();
 
-                    $sql = "SELECT MAX(KM_STAND) FROM " . TB_TANK;
-                    $stmt = $pdo->prepare($sql);
-                    $stmt->execute();
-                    $max_km_stand = $stmt->fetchColumn();
 
-                    if ($max_km_stand < $km_stand)
-                    {
-                        $sql = "INSERT INTO " . TB_TANK . " 
-                                    (ID, DATUM, ZEIT, ORT, LITER, PREIS, KM_STAND) 
+                        $sql = "INSERT INTO " . TB_DATA . " 
+                                    (ID, DATE, TIME, NOTE, EXT_NOTE) 
                                     VALUES 
-                                    (:id, :datum, :zeit, :ort, :liter, :preis, :km_stand)";
+                                    (:id, :datum, :zeit, :note, :ext_note)";
                         $stmt = $pdo->prepare($sql);
 
                         $stmt->bindParam(':id', $id);
                         $stmt->bindParam(':datum', $datum);
                         $stmt->bindParam(':zeit', $zeit);
-                        $stmt->bindParam(':ort', $ort);
-                        $stmt->bindParam(':liter', $liter);
-                        $stmt->bindParam(':preis', $preis);
-                        $stmt->bindParam(':km_stand', $km_stand);
+                        $stmt->bindParam(':note', $note);
+                        $stmt->bindParam(':ext_note', $ext_note);
 
                         $stmt->execute();
 
@@ -69,15 +57,6 @@ if(isset($_POST['route']))
                             ]);
                         }
 
-                    }
-                    else
-                    {
-                        header('Content-Type: application/json');
-                        echo json_encode([
-                            'success' => false,
-                            'message' => 'Eintrag konnte nicht gespeichert werden,Ungültiger Kilometerstand'
-                        ]);
-                    }
             }
             catch (Exception $e)
             {
@@ -120,7 +99,7 @@ if(isset($_POST['route']))
                 // ID,DATUM,ZEIT,ORT,LITER,PREIS,KM_STAND)
                 $pdo_con = connect_pdo();
 
-                $stmt = $pdo_con->prepare("UPDATE ".TB_TANK." SET ORT=:ort,DATUM = :datum,ZEIT = :zeit,KM_STAND = :kmStand,LITER = :liter,PREIS = :preis WHERE ID =:id");
+                $stmt = $pdo_con->prepare("UPDATE ".TB_DATA." SET ORT=:ort,DATUM = :datum,ZEIT = :zeit,KM_STAND = :kmStand,LITER = :liter,PREIS = :preis WHERE ID =:id");
                 $stmt->bindParam(':id', $id);
                 $stmt->bindParam(':ort', $ort);
                 $stmt->bindParam(':datum', $datum);
@@ -211,7 +190,7 @@ if(isset($_POST['route']))
 
             $pdo_con= connect_pdo();
 
-            $sql = "DELETE FROM ". TB_TANK. " WHERE ID = :id";
+            $sql = "DELETE FROM ". TB_DATA. " WHERE ID = :id";
             $stmt = $pdo_con->prepare($sql);
             $stmt->bindParam(':id', $id);
             $stmt->execute();
@@ -245,6 +224,7 @@ if(isset($_POST['route']))
             }
 
         default:
+            header("login.php");
             echo("B");
             break;
     }
