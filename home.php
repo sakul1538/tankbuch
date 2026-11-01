@@ -51,13 +51,14 @@ require_once 'error_debug.php';
 </head>
 <body>
 
-<div class="container py-5">
+<div class="container xxl m-4">
     <div class="row justify-content-center">
-        <div class="col-lg-10 col-xl-9">
+        <div class="col-lg-10 col-xl-9" >
 
             <div class="app-header">
-                <h1 class="mb-1"> <?php echo APP_NAME;?></h1>
-                <p class="subtitle"> Angemeldet als: <?php echo $_SESSION['username']; ?> </p>
+                <h1 class="mb-1">
+                    <h1 class="h2 mb-1"><?php echo APP_NAME;?></h1>
+                <p class="text-body-secondary mb-0">Angemeldet als: <?php echo $_SESSION['username']; ?></p>
             </div>
 
             <ul class="nav nav-tabs mb-3" id="appTabs" role="tablist">
@@ -130,6 +131,7 @@ require_once 'error_debug.php';
                             <p class="card-text">Hier kannst du deine Einstellungen verändern.</p>
                             <ul>
                                 <li><a href="pw_change.php">Passwort ändern</a></li>
+                                <li><a href="labels_settings.php">Labels</a></li>
                             </ul>
                         </div>
                     </div>

@@ -224,7 +224,7 @@
                         console.log(data.message);
                         alert(data.message);
                         // Got ot entrys
-                        window.location.href = "dataset.php?action=show_entries";
+                        window.location.href = "dataset.php?action=show_entries&page=1";
                     }
                     else
                     {
@@ -292,7 +292,6 @@
                             const note = document.getElementById('note');
 
                             note.value =selectedValue+":"+ preset_note;
-
                         }
                     });
                 </script>

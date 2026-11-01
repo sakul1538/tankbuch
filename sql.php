@@ -72,7 +72,7 @@ if(isset($_POST['route']))
         case "update_entry":
             //Output all POSTS
 
-            $requiredFields = ['id', 'ort', 'datum', 'zeit', 'kmStand', 'menge', 'preis', 'user_id'];
+            $requiredFields = ['id', 'datum', 'zeit', 'notiz', 'ext_notiz', 'user_id'];
 
             foreach ($requiredFields as $field) {
                 if (!isset($_POST[$field])) {
@@ -87,26 +87,21 @@ if(isset($_POST['route']))
             //TODO check if user is logged in
             try {
                 $id = $_POST['id'];
-                $ort = $_POST['ort'];
                 $datum = $_POST['datum'];
                 $zeit = $_POST['zeit'];
-                $kmStand = $_POST['kmStand'];
-                $liter = $_POST['menge'];
-                $preis = $_POST['preis'];
+                $notiz = $_POST['notiz'];
+                $ext_notiz = $_POST['ext_notiz'];
                 $userId = $_POST['user_id'];
 
-
-                // ID,DATUM,ZEIT,ORT,LITER,PREIS,KM_STAND)
+                // ID,DATUM,ZEIT,NOTIZ,EXT_NOTIZ)
                 $pdo_con = connect_pdo();
 
-                $stmt = $pdo_con->prepare("UPDATE ".TB_DATA." SET ORT=:ort,DATUM = :datum,ZEIT = :zeit,KM_STAND = :kmStand,LITER = :liter,PREIS = :preis WHERE ID =:id");
+                $stmt = $pdo_con->prepare("UPDATE ".TB_DATA." SET DATE = :datum,TIME = :zeit,NOTE = :note,EXT_NOTE = :ext_notiz WHERE ID =:id");
                 $stmt->bindParam(':id', $id);
-                $stmt->bindParam(':ort', $ort);
+                $stmt->bindParam(':note', $notiz);
                 $stmt->bindParam(':datum', $datum);
                 $stmt->bindParam(':zeit', $zeit);
-                $stmt->bindParam(':kmStand', $kmStand);
-                $stmt->bindParam(':liter', $liter);
-                $stmt->bindParam(':preis', $preis);
+                $stmt->bindParam(':ext_notiz', $ext_notiz);
                 $stmt->execute();
 
                 if(!$stmt)
@@ -129,12 +124,10 @@ if(isset($_POST['route']))
                         'success' => true,
                         'message' => 'Eintrag gespeichert',
                         'new_set' => [
-                            'ort' => $ort,
+                            'notiz' => $notiz,
                             'datum' => $datum,
                             'zeit' => $zeit,
-                            'kmStand' => $kmStand,
-                            'liter' => $liter,
-                            'preis' => $preis
+                            'ext_notiz' => $ext_notiz,
                         ]
                     ]);
                     write_log(' Eintrag '.$id.' geändert', 'INFO');
@@ -147,7 +140,7 @@ if(isset($_POST['route']))
 
                     echo json_encode([
                         'success' => false,
-                        'message' => 'Eintrag konnte nicht gespeichert werden'
+                        'message' => 'Änderung konnte nicht gespeichert werden: Keine Daten wurden verändert'
                     ]);
 
                     return;
@@ -161,7 +154,7 @@ if(isset($_POST['route']))
 
                 echo json_encode([
                     'success' => false,
-                    'message' => $e
+                    'message' => "A".$e
                 ]);
 
             }
@@ -222,6 +215,123 @@ if(isset($_POST['route']))
                 ]);
                 exit;
             }
+        case "update_label":
+
+
+           //body: `route=update_label&user_id=${user_id}&label_id=${id}&label_text=${label_text}&label_name=${label_name}`
+
+            $requiredFields = ['label_id', 'label_text', 'label_name'];
+
+            foreach ($requiredFields as $field)
+            {
+                if (!isset($_POST[$field])) {
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'success' => false,
+                        'message' => "Fehlendes Feld: $field"
+                    ]);
+                    exit;
+                }
+            }
+            //TODO check if user is logged in
+
+           //TODO exisiert bereits ein Label mit dem gleichen Namen?
+
+            try {
+
+                $id = $_POST['label_id'];
+                $label_name = $_POST['label_name'];
+                $label_text = $_POST['label_text'];
+
+                $pdo_con = connect_pdo();
+                // Testest einträge auf gleiche Namen ausserhalb der id
+                $similar_stmt = $pdo_con->prepare("SELECT * FROM ".TB_LABELS. " WHERE LABEL_NAME = :label_name AND ID != :id");
+                $similar_stmt->bindParam(':label_name', $label_name);
+                $similar_stmt->bindParam(':id', $id);
+                $similar_stmt->execute();
+
+                if($similar_stmt->rowCount() > 0)
+                {
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'success' => false,
+                        'message' => 'Eintrag konnte nicht gespeichert werden. Label mit dem gleichen Namen existiert bereits.'
+                    ]);
+                    exit;
+                }
+                else
+                {
+
+                    $stmt = $pdo_con->prepare("UPDATE ".TB_LABELS. " SET LABEL_NAME = :label_name, LABEL_TEXT = :label_text WHERE ID = :id");
+                    $stmt->bindParam(':id', $id);
+                    $stmt->bindParam(':label_name', $label_name);
+                    $stmt->bindParam(':label_text', $label_text);
+
+                    $stmt->execute();
+
+                    if(!$stmt)
+                    {
+                        header('Content-Type: application/json');
+
+                        echo json_encode([
+                            'success' => false,
+                            'message' => 'Eintrag konnte nicht gespeichert werden. PDO Error: ' .$stmt->errorInfo()[2]
+                        ]);
+                        exit;
+                    }
+
+                    //if success
+                    if ($stmt->rowCount() > 0)
+                    {
+                        header('Content-Type: application/json');
+
+                        echo json_encode([
+                            'success' => true,
+                            'message' => 'Eintrag gespeichert',
+                            'new_set' => [
+                                'label_name' => $label_name,
+                                'label_text' => $label_text]
+                        ]);
+                        write_log(' Eintrag '.$id.' geändert', 'INFO');
+
+                        return;
+                    }
+                    else
+                    {
+                        header('Content-Type: application/json');
+
+                        echo json_encode([
+                            'success' => false,
+                            'message' => 'Änderung konnte nicht gespeichert werden: Keine Daten wurden verändert'
+                        ]);
+
+                        return;
+                    }
+
+                }
+
+
+
+
+            }
+            catch (Exception $e)
+            {
+                header('Content-Type: application/json');
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => "A".$e
+                ]);
+
+            }
+
+
+
+            break;
+        case "label_add":
+            break;
+        case "label_update":
+            break;
 
         default:
             header("login.php");
@@ -230,6 +340,7 @@ if(isset($_POST['route']))
     }
 
 }
+
 
 
 

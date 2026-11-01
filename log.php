@@ -41,7 +41,7 @@ function write_log($message,$typ)
         exit;
     }
     }
-    exit;
+
 }
 
 

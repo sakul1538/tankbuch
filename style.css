@@ -1,0 +1,43 @@
+.container
+{
+    background-color: rgb(240, 240, 240);
+    height: 100vh;
+
+}
+.tab_container
+{
+    background-color:white;
+    margin: auto;
+
+}
+.tab_content
+{
+   background-color: red;
+    border-top: 3px solid black;
+
+}
+button.tab
+{
+    background-color: white;
+
+    width: 10em;
+    height: 5em;
+    border: none;
+    margin:0em;
+    border-bottom:3px solid black;
+
+
+}
+
+button.tab:focus
+{
+    background-color: rgb(240, 240, 240);
+    border-bottom:3px solid rgb(240, 240, 240);
+    border-top:3px solid black;
+    border-left: 3px solid black;
+    border-right: 3px solid black;
+    border-radius: 5px 5px;
+
+    overflow-y :2em;
+
+}

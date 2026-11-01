@@ -12,11 +12,11 @@ $stmt->execute();
 $datestamp= date("Ymd");
 
 header('Content-Type: text/csv; charset=utf-8');
-header('Content-Disposition: attachment; filename="tankprotokoll_' . $datestamp . '.csv"');
+header('Content-Disposition: attachment; filename="haushaltsbuch_' . $datestamp . '.csv"');
 
 $output = fopen('php://output', 'w');
 
-fputcsv($output, ['ID', 'DATUM', 'ZEIT', 'ORT', 'MENGE', 'PREIS', 'KM_STAND']);
+fputcsv($output, ['ID', 'DATUM', 'ZEIT', 'NOTE', 'EXT_NOTE']);
 
 while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     fputcsv($output, $row);

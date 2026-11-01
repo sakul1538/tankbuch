@@ -9,6 +9,7 @@ define("AUTOLOGOUT_TIME",900); // 15min
 define('TB_USER', 'user');
 define('TB_DATA', 'data');
 define('TB_LOG', 'log');
+define('TB_LABELS', 'labels');
 
 
 
