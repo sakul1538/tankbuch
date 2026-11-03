@@ -1,19 +1,28 @@
 Folgende Funktionen sind zu implementieren:
-[x] Git
-[] User Authentifizierung
-[x] Tankstellen Autovervollstädigung gem. Liste
-[x] KM Stand min Wert ermitteln (Kilometerstand)
-[x] Dateiname CVS export datum Anhängen
-[x] Einträge Zählen  und anzeigen
-[x] Summmen Anzeigen
-[x] Schnittverbrauch Anzeigen
-[]  Mehrbenuzerschnittstellen vorbereiten
-[x] Bei Sehr vielen Einträgen Page's verwenden
-[x] KM Stand bei neuen Einträg kontrolliern lassen
-[x] Suchfunktion
-[x] Passwort ändern
-[x] Auto Logout nach 15 Minuten
-[] Error Handling E_ALL
+
+label_settings.php
+[] Label löschen =>
+[] Label bearbeiten =>
+[] Label hizufügen mittels Modal =>
+[] Direkt zum Eintragsformular weiterspringen=>
+[] Label ID autobreak wenn zulange =>
+
+
+
+autocomplete_settings.php
+
+
+
+
+new_entry_dialog.php
+[] Labels bearbeien button
+
+
+
+Settings.php
+
+[] Zentrales Exportieren von Einträgen,Labels, ect =>
+
 
 
 

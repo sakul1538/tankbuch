@@ -301,8 +301,8 @@ if(isset($_POST['route']))
                         header('Content-Type: application/json');
 
                         echo json_encode([
-                            'success' => false,
-                            'message' => 'Änderung konnte nicht gespeichert werden: Keine Daten wurden verändert'
+                            'success' => true, // True weil Buttons sonst nicht wieder erscheinen
+                            'message' => 'Speichern nicht notwenig. Keine Daten wurden verändert'
                         ]);
 
                         return;
@@ -325,12 +325,130 @@ if(isset($_POST['route']))
 
             }
 
+            break;
+        case "delet_label":
 
+            $requiredFields = ['id', 'user_id'];
+
+            foreach ($requiredFields as $field) {
+                if (!isset($_POST[$field])) {
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'success' => false,
+                        'message' => "Fehlendes Feld:". $field
+                    ]);
+                    exit;
+                }
+            }
+
+            $id = $_POST['id'];
+            $user_id = $_POST['user_id'];
+
+            $pdo_con= connect_pdo();
+
+            $sql = "DELETE FROM ". TB_LABELS. " WHERE ID = :id";
+            $stmt = $pdo_con->prepare($sql);
+            $stmt->bindParam(':id', $id);
+            $stmt->execute();
+            if(!$stmt)
+            {
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => false,
+                    'message' => "Eintrag mit ID $id konnte nicht gelöscht werden. Error: ".$stmt->errorInfo()[2]
+                ]);
+                exit;
+            }
+            if($stmt->rowCount() > 0)
+            {
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => true,
+                    'message' => " Eintrag mit ID $id konnte  gelöscht werden"
+                ]);
+                exit;
+            }
+            else
+            {
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => false,
+                    'message' => "Eintrag mit ID $id konnte nicht gelöscht werden. Error: Kein Eintrag gefunden"
+                ]);
+                exit;
+            }
 
             break;
-        case "label_add":
-            break;
-        case "label_update":
+        case "add_label":
+
+            $requiredFields = ['label_name', 'label_text','user_id'];
+
+            foreach ($requiredFields as $field) {
+                if (!isset($_POST[$field])) {
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'success' => false,
+                        'message' => "Fehlendes Feld:". $field
+                    ]);
+                    exit;
+                }
+            }
+            $user_id = $_POST['user_id'];
+            $label_name = $_POST['label_name'];
+            $label_text = $_POST['label_text'];
+            $id = uniqid();
+
+            try
+            {
+                $pdo_con = connect_pdo();
+
+                $sililartest_sql  = "SELECT * FROM " . TB_LABELS . " WHERE LABEL_NAME = :label_name";
+                $sililartest_sql= $pdo_con->prepare($sililartest_sql);
+                $sililartest_sql->bindParam(':label_name', $label_name);
+                $sililartest_sql->execute();
+
+                if($sililartest_sql->rowCount() == 0)
+                {
+                    $sql = "INSERT INTO " . TB_LABELS . " (ID, LABEL_NAME, LABEL_TEXT) VALUES (:id, :label_name, :label_text)";
+                    $stmt = $pdo_con->prepare($sql);
+                    $stmt->bindParam(':id', $id);
+                    $stmt->bindParam(':label_name', $label_name);
+                    $stmt->bindParam(':label_text', $label_text);
+                    $stmt->execute();
+
+                    if($stmt->rowCount() > 0)
+                    {
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'success' => true,
+                            'message' => "Label erfolgreich hinzugefügt"
+                        ]);
+                        exit;
+                    }
+
+                }
+                else
+                {
+                    header('Content-Type: application/json');
+                    echo json_encode([
+                        'success' => false,
+                        'message' => "Label existiert bereits"
+                    ]);
+                    exit;
+                }
+
+            }
+            catch (PDOException $e)
+            {
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => false,
+                    'message' => "Fehler beim Hinzufügen des Labels: " . $e->getMessage()
+                ]);
+                exit;
+            }
+
+
             break;
 
         default:
