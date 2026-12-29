@@ -2,7 +2,7 @@
 require_once 'app_defines.php';
 define('DB_SERVER', 'localhost');
 define('DB_USERNAME', 'lukas');
-define('DB_PASSWORD', 'passwort');
+define('DB_PASSWORD', '****');
 define('DB_DATABASE', 'haushalt_db');
 define("AUTOLOGOUT_TIME",900); // 15min
 
